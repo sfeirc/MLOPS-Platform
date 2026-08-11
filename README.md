@@ -1,9 +1,35 @@
 # Sentinel MLOps
 
+[![CI](https://github.com/sfeirc/MLOPS-Platform/actions/workflows/ci.yml/badge.svg)](https://github.com/sfeirc/MLOPS-Platform/actions/workflows/ci.yml)
+[![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/API-FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 **A governed credit-risk model lifecycle that turns validated data into a monitored FastAPI deployment, detects drift with transparent statistics, and rejects unsafe challengers without changing production.**
 
 > Status: executable reference platform tested on synthetic data. It is not claimed to be a
 > deployed, production-ready banking system. The evidence below comes from committed raw runs.
+
+![Sentinel control plane after drift-triggered challenger rejection](docs/assets/dashboard.png)
+
+*Dashboard captured from the deterministic demo: 1,100 requests, critical drift, challenger v2
+rejected by policy, and champion v1 still serving with zero recorded request errors. See the
+committed [timeline](reports/latest-demo.json) and [gate report](reports/latest-demo-evaluation.json).*
+
+## What is technically impressive here?
+
+| Engineering problem | Implemented control | Reproducible evidence |
+|---|---|---|
+| Training-serving skew | One serialized, versioned feature pipeline is used by batch training and record inference | [equivalence tests](tests/test_features_model.py) |
+| Unsafe metric-only promotion | Seven gates plus a separate, attributed production approval step | [challenger report](reports/latest-demo-evaluation.json) |
+| Corrupt or partial deployment | SHA-256 artifact preflight and atomic environment-manifest replacement | [failure evidence](reports/failure-scenarios.json) |
+| Silent population change | Directly implemented fixed-bin PSI and empirical two-sample KS, plus delayed-label PR-AUC | [monitoring implementation](src/risk_platform/monitoring.py) |
+| Irreproducible performance claims | Raw per-request measurements, hardware/OS/packages, Git SHA, config, and generated figure | [benchmark run](benchmarks/results/20260811T080301Z) |
+| Uncontrolled retraining | Drift can create a candidate, but only champion/challenger evidence can move it to staging | [controller](src/risk_platform/orchestrator.py) |
+
+[Architecture](docs/architecture.md) · [ADRs](docs/adr/README.md) ·
+[Model card](docs/model-card.md) · [Data card](docs/data-card.md) ·
+[Runbook](docs/runbook.md) · [Known limitations](docs/limitations.md)
 
 ## Killer demo
 
@@ -12,7 +38,7 @@ python -m pip install -e .
 make demo
 ```
 
-The command trains and explicitly approves a champion, starts the API, sends normal traffic,
+The command trains and explicitly approves a bootstrap champion, starts the API, sends normal traffic,
 introduces a deterministic population shift, raises a drift event, trains a challenger, runs
 seven gates, rejects the challenger, proves the API still serves the champion, and writes an
 HTML dashboard. No credentials or manual configuration are required. Windows without `make`
@@ -83,7 +109,7 @@ the production model by itself.
 
 ## Quick start
 
-Requires Python 3.11+.
+Requires Python 3.11+; CI and the reference container use Python 3.12.
 
 ```bash
 python -m pip install -e ".[dev]"
