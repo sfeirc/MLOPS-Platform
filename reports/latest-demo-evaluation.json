@@ -1,0 +1,112 @@
+{
+  "candidate_metrics": {
+    "accuracy": 0.7061611374407583,
+    "confusion_matrix": {
+      "fn": 25,
+      "fp": 37,
+      "tn": 129,
+      "tp": 20
+    },
+    "decision_threshold": 0.5053632997429197,
+    "fairness": {
+      "attribute": "region",
+      "group_true_positive_rates": {
+        "east": 0.47058823529411764,
+        "north": 0.5555555555555556,
+        "south": 0.46153846153846156,
+        "west": 0.16666666666666666
+      },
+      "tpr_gap": 0.38888888888888895
+    },
+    "false_positive_rate": 0.22289156626506024,
+    "positive_rate": 0.2132701421800948,
+    "pr_auc": 0.381393271002858,
+    "precision": 0.3508771929824561,
+    "predicted_positive_rate": 0.27014218009478674,
+    "recall": 0.4444444444444444,
+    "rows": 211
+  },
+  "candidate_version": 2,
+  "champion_metrics": {
+    "accuracy": 0.38388625592417064,
+    "confusion_matrix": {
+      "fn": 8,
+      "fp": 122,
+      "tn": 44,
+      "tp": 37
+    },
+    "decision_threshold": 0.5551284870440808,
+    "fairness": {
+      "attribute": "region",
+      "group_true_positive_rates": {
+        "east": 0.7647058823529411,
+        "north": 0.7777777777777778,
+        "south": 0.8461538461538461,
+        "west": 1.0
+      },
+      "tpr_gap": 0.23529411764705888
+    },
+    "false_positive_rate": 0.7349397590361446,
+    "positive_rate": 0.2132701421800948,
+    "pr_auc": 0.3774040014871619,
+    "precision": 0.23270440251572327,
+    "predicted_positive_rate": 0.7535545023696683,
+    "recall": 0.8222222222222222,
+    "rows": 211
+  },
+  "champion_version": 1,
+  "created_at": "2026-08-11T08:15:51.611064+00:00",
+  "gates": [
+    {
+      "explanation": "The held-out comparison must be large enough for the configured policy.",
+      "name": "validation_rows",
+      "observed": 211,
+      "passed": false,
+      "requirement": ">= 500"
+    },
+    {
+      "explanation": "PR-AUC is used because defaults are the minority class; a champion is compared on identical rows.",
+      "name": "pr_auc_improvement",
+      "observed": 0.003989269515696114,
+      "passed": true,
+      "requirement": ">= 0.0"
+    },
+    {
+      "explanation": "Limits unnecessary adverse-decision referrals at a fixed 0.5 threshold.",
+      "name": "false_positive_rate",
+      "observed": 0.22289156626506024,
+      "passed": true,
+      "requirement": "<= 0.25"
+    },
+    {
+      "explanation": "Measures only feature-matrix model scoring on this host; API latency is benchmarked separately.",
+      "name": "p95_model_latency_ms",
+      "observed": 0.0153,
+      "passed": true,
+      "requirement": "<= 10.0"
+    },
+    {
+      "explanation": "Bounds deployment footprint and catches accidental artifact bloat.",
+      "name": "model_size_bytes",
+      "observed": 3625,
+      "passed": true,
+      "requirement": "<= 1000000"
+    },
+    {
+      "explanation": "A monitoring screen, not a legal fairness determination; region TPRs need domain review.",
+      "name": "regional_tpr_gap",
+      "observed": 0.38888888888888895,
+      "passed": false,
+      "requirement": "<= 0.2"
+    },
+    {
+      "explanation": "Training cannot start until the data contract passes.",
+      "name": "data_quality",
+      "observed": true,
+      "passed": true,
+      "requirement": "validated dataset required"
+    }
+  ],
+  "policy": "Passing gates permits staging only. Production requires an explicit approval action.",
+  "status": "failed"
+}

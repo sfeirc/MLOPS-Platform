@@ -18,7 +18,8 @@ seven gates, rejects the challenger, proves the API still serves the champion, a
 HTML dashboard. No credentials or manual configuration are required. Windows without `make`
 can run `python scripts/run_demo.py`.
 
-The recorded run in [`reports/latest-demo.json`](reports/latest-demo.json) produced this path:
+The recorded [`demo timeline`](reports/latest-demo.json) and
+[`gate report`](reports/latest-demo-evaluation.json) produced this path:
 
 ```text
 production v1 healthy → 250 normal requests → critical drift → candidate v2 → rejected → production remains v1
@@ -198,4 +199,3 @@ container benchmarks on declared reference hardware before making capacity claim
 - [Rollback procedure](docs/rollback.md) · [Release process](docs/release.md)
 - [Technical report](docs/technical-report.md)
 - [Interview talking points, CV bullets, LinkedIn copy, and pitches](docs/career-materials.md)
-
