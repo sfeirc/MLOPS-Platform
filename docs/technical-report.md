@@ -27,8 +27,7 @@ candidate rejection.
 
 ## Unverified or unavailable
 
-Docker was not installed locally, so the Docker build was not executed on this host. GitHub Actions
-have been authored but have not run because the local repository has no remote. No load test across
-machines, recovery drill with real backups, penetration test, HA test, or real-data model validation
-has been performed. These gaps prevent a production-readiness claim.
-
+Docker was not installed locally, so the Docker build was not executed on this host; the remote CI
+container job is the available build evidence. No load test across machines, recovery drill with
+real backups, penetration test, HA test, or real-data model validation has been performed. These
+gaps prevent a production-readiness claim.

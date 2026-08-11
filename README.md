@@ -145,8 +145,10 @@ flowchart LR
     P --> ST
 ```
 
-GitHub Actions are defined, but this newly created local repository has not been pushed; therefore
-no remote green badge is presented. Local verification results are listed in the technical report.
+GitHub Actions run the same quality, package, container, security, and staging checks on `main`.
+The current remote result is authoritative on the
+[Actions page](https://github.com/sfeirc/MLOPS-Platform/actions); local verification details are in
+the technical report.
 
 ## Benchmarks
 

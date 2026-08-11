@@ -23,7 +23,7 @@ jobs:
       - name: Linting
         run: python -m ruff check src tests scripts
       - name: Type checking
-        run: python -m mypy src
+        run: python -m mypy --explicit-package-bases src
       - name: Unit, data, and model tests
         run: python -m pytest --cov=risk_platform --cov-report=xml --cov-fail-under=75
       - uses: actions/upload-artifact@v4
