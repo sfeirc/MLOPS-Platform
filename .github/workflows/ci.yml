@@ -26,7 +26,7 @@ jobs:
         run: python -m mypy --explicit-package-bases src
       - name: Unit, data, and model tests
         run: python -m pytest --cov=risk_platform --cov-report=xml --cov-fail-under=75
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: coverage
           path: coverage.xml
@@ -40,7 +40,7 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install build
       - run: python -m build
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: python-package
           path: dist/*
