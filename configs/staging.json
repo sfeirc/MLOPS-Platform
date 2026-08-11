@@ -1,0 +1,15 @@
+{
+  "environment": "staging",
+  "seed": 20260811,
+  "training": {"learning_rate": 0.08, "epochs": 350, "l2": 0.02},
+  "quality_gates": {
+    "minimum_pr_auc_improvement": -0.005,
+    "maximum_false_positive_rate": 0.30,
+    "maximum_p95_latency_ms": 15.0,
+    "maximum_model_size_bytes": 2000000,
+    "maximum_tpr_gap": 0.15,
+    "minimum_validation_rows": 500
+  },
+  "drift": {"psi_warning": 0.10, "psi_critical": 0.20, "ks_threshold": 0.12}
+}
+
