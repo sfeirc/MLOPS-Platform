@@ -19,7 +19,9 @@ class DeploymentManager:
         self.paths = paths
         self.registry = registry
 
-    def deploy(self, version: int, environment: str, *, actor: str, approval_reason: str) -> dict[str, Any]:
+    def deploy(
+        self, version: int, environment: str, *, actor: str, approval_reason: str
+    ) -> dict[str, Any]:
         record = self.registry.get(version)
         expected_state = "staging" if environment == "production" else "candidate"
         if record["state"] != expected_state:
@@ -32,7 +34,9 @@ class DeploymentManager:
             if sha256_file(artifact / "model.json") != record["artifact_sha256"]:
                 raise ValueError("Registry manifest checksum mismatch")
         except (OSError, ValueError, json.JSONDecodeError) as error:
-            raise DeploymentError(f"Artifact preflight failed; active deployment unchanged: {error}") from error
+            raise DeploymentError(
+                f"Artifact preflight failed; active deployment unchanged: {error}"
+            ) from error
         deployment = {
             "environment": environment,
             "model_version": version,
@@ -45,16 +49,28 @@ class DeploymentManager:
         }
         atomic_json(self.paths.deployments / f"{environment}.json", deployment)
         if environment == "staging":
-            self.registry.transition(version, "staging", decision="gates_passed", reason=approval_reason, actor=actor)
+            self.registry.transition(
+                version, "staging", decision="gates_passed", reason=approval_reason, actor=actor
+            )
         else:
-            self.registry.transition(version, "production", decision="approved", reason=approval_reason, actor=actor)
+            self.registry.transition(
+                version, "production", decision="approved", reason=approval_reason, actor=actor
+            )
         return deployment
 
     def rollback(self, *, actor: str, reason: str) -> dict[str, Any]:
         current = self.registry.production()
         target = self.registry.rollback_target()
-        self.registry.transition(target["model_version"], "staging", decision="rollback_requested", reason=reason, actor=actor)
-        deployment = self.deploy(target["model_version"], "production", actor=actor, approval_reason=reason)
+        self.registry.transition(
+            target["model_version"],
+            "staging",
+            decision="rollback_requested",
+            reason=reason,
+            actor=actor,
+        )
+        deployment = self.deploy(
+            target["model_version"], "production", actor=actor, approval_reason=reason
+        )
         deployment["rolled_back_from"] = current["model_version"] if current else None
         atomic_json(self.paths.deployments / "production.json", deployment)
         return deployment

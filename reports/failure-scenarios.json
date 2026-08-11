@@ -1,0 +1,73 @@
+{
+  "created_at": "2026-08-11T07:59:48.275036+00:00",
+  "scenarios": [
+    {
+      "evidence": "Data validation failed with 1 violation(s): range_and_type: utilization must be numeric in [0.0, 1.5]",
+      "reaction": "blocked",
+      "scenario": "malformed_dataset"
+    },
+    {
+      "evidence": [
+        {
+          "feature": "age",
+          "ks": 0.32266666666666666,
+          "psi": 0.6011175509840909
+        },
+        {
+          "feature": "annual_income",
+          "ks": 0.31683333333333336,
+          "psi": 0.5629516291966321
+        },
+        {
+          "feature": "credit_history_months",
+          "ks": 0.30016666666666664,
+          "psi": 0.5400503571306761
+        },
+        {
+          "feature": "late_payments_12m",
+          "ks": 0.1761666666666667,
+          "psi": 0.174908491521518
+        },
+        {
+          "feature": "utilization",
+          "ks": 0.5061666666666667,
+          "psi": 1.6934467815151346
+        },
+        {
+          "feature": "prediction_confidence",
+          "psi": 1.3387933319204386
+        }
+      ],
+      "reaction": "critical",
+      "scenario": "feature_drift"
+    },
+    {
+      "evidence": {
+        "baseline_pr_auc": 0.11456280171486871,
+        "current_pr_auc": 0.3093465695181758,
+        "degradation": -0.19478376780330708,
+        "labelled_rows": 200,
+        "status": "healthy",
+        "threshold": 0.05
+      },
+      "reaction": "healthy",
+      "scenario": "performance_degradation"
+    },
+    {
+      "evidence": [
+        "pr_auc_improvement",
+        "false_positive_rate"
+      ],
+      "reaction": "failed",
+      "scenario": "candidate_worse_than_production"
+    },
+    {
+      "evidence": {
+        "error": "Artifact preflight failed; active deployment unchanged: Model artifact checksum validation failed",
+        "production_unchanged": true
+      },
+      "reaction": "blocked",
+      "scenario": "broken_artifact_and_failed_deployment"
+    }
+  ]
+}

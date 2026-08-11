@@ -53,7 +53,10 @@ def evaluate_candidate(
     matrix = candidate_features.transform(validation)
     candidate_probability = candidate_model.predict_proba(matrix)
     candidate_metrics = binary_metrics(
-        validation["defaulted"].to_numpy(), candidate_probability, validation["region"].astype(str).to_numpy()
+        validation["defaulted"].to_numpy(),
+        candidate_probability,
+        validation["region"].astype(str).to_numpy(),
+        threshold=candidate_model.threshold,
     )
     champion_metrics: dict[str, Any] | None = None
     if champion_artifact is not None:
@@ -61,7 +64,10 @@ def evaluate_candidate(
         champion_features = FeaturePipeline.load(champion_artifact / "features.json")
         champion_probability = champion_model.predict_proba(champion_features.transform(validation))
         champion_metrics = binary_metrics(
-            validation["defaulted"].to_numpy(), champion_probability, validation["region"].astype(str).to_numpy()
+            validation["defaulted"].to_numpy(),
+            champion_probability,
+            validation["region"].astype(str).to_numpy(),
+            threshold=champion_model.threshold,
         )
 
     latencies: list[float] = []
@@ -72,7 +78,9 @@ def evaluate_candidate(
     p95_latency = float(np.percentile(latencies, 95))
     model_size = sum(path.stat().st_size for path in candidate_artifact.iterdir() if path.is_file())
     pr_delta = (
-        candidate_metrics["pr_auc"] - champion_metrics["pr_auc"] if champion_metrics is not None else 0.0
+        candidate_metrics["pr_auc"] - champion_metrics["pr_auc"]
+        if champion_metrics is not None
+        else 0.0
     )
     gates = [
         Gate(
@@ -84,14 +92,16 @@ def evaluate_candidate(
         ),
         Gate(
             "pr_auc_improvement",
-            champion_metrics is None or pr_delta >= float(quality_config["minimum_pr_auc_improvement"]),
+            champion_metrics is None
+            or pr_delta >= float(quality_config["minimum_pr_auc_improvement"]),
             pr_delta,
             f">= {quality_config['minimum_pr_auc_improvement']}",
             "PR-AUC is used because defaults are the minority class; a champion is compared on identical rows.",
         ),
         Gate(
             "false_positive_rate",
-            candidate_metrics["false_positive_rate"] <= float(quality_config["maximum_false_positive_rate"]),
+            candidate_metrics["false_positive_rate"]
+            <= float(quality_config["maximum_false_positive_rate"]),
             candidate_metrics["false_positive_rate"],
             f"<= {quality_config['maximum_false_positive_rate']}",
             "Limits unnecessary adverse-decision referrals at a fixed 0.5 threshold.",
@@ -117,7 +127,13 @@ def evaluate_candidate(
             f"<= {quality_config['maximum_tpr_gap']}",
             "A monitoring screen, not a legal fairness determination; region TPRs need domain review.",
         ),
-        Gate("data_quality", True, True, "validated dataset required", "Training cannot start until the data contract passes."),
+        Gate(
+            "data_quality",
+            True,
+            True,
+            "validated dataset required",
+            "Training cannot start until the data contract passes.",
+        ),
     ]
     status = "passed" if all(gate.passed for gate in gates) else "failed"
     report = EvaluationReport(
@@ -130,7 +146,8 @@ def evaluate_candidate(
         utc_now(),
     )
     value = asdict(report)
-    value["policy"] = "Passing gates permits staging only. Production requires an explicit approval action."
+    value["policy"] = (
+        "Passing gates permits staging only. Production requires an explicit approval action."
+    )
     atomic_json(report_path, value)
     return report
-

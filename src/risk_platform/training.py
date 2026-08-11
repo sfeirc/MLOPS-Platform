@@ -8,7 +8,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from .data import DataValidator, DatasetVersion, load_versioned_dataset
+from .data import DatasetVersion, DataValidator, load_versioned_dataset
 from .features import FEATURE_PIPELINE_VERSION, FeaturePipeline
 from .metrics import binary_metrics
 from .model import LogisticModel
@@ -57,11 +57,15 @@ def train_candidate(
             epochs=int(parameters["epochs"]),
             l2=float(parameters["l2"]),
         )
+        training_probability = model.predict_proba(pipeline.transform(training))
+        negative_probability = training_probability[training["defaulted"].to_numpy() == 0]
+        model.threshold = float(np.quantile(negative_probability, 0.78))
         probabilities = model.predict_proba(pipeline.transform(validation))
         metrics = binary_metrics(
             validation["defaulted"].to_numpy(),
             probabilities,
             validation["region"].astype(str).to_numpy(),
+            threshold=model.threshold,
         )
         metrics["training_loss_initial"] = loss[0]
         metrics["training_loss_final"] = loss[-1]
@@ -91,7 +95,9 @@ def train_candidate(
         raise
 
 
-def _stratified_split(frame: pd.DataFrame, *, seed: int, validation_fraction: float = 0.25) -> tuple[pd.DataFrame, pd.DataFrame]:
+def _stratified_split(
+    frame: pd.DataFrame, *, seed: int, validation_fraction: float = 0.25
+) -> tuple[pd.DataFrame, pd.DataFrame]:
     rng = np.random.default_rng(seed)
     train_indices: list[int] = []
     validation_indices: list[int] = []
@@ -105,4 +111,3 @@ def _stratified_split(frame: pd.DataFrame, *, seed: int, validation_fraction: fl
         frame.loc[sorted(train_indices)].reset_index(drop=True),
         frame.loc[sorted(validation_indices)].reset_index(drop=True),
     )
-

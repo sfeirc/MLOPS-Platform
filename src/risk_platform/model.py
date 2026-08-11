@@ -27,7 +27,7 @@ class LogisticModel:
         learning_rate: float = 0.08,
         epochs: int = 350,
         l2: float = 0.02,
-    ) -> tuple["LogisticModel", list[float]]:
+    ) -> tuple[LogisticModel, list[float]]:
         weights = np.zeros(features.shape[1], dtype=np.float64)
         bias = 0.0
         target = target.astype(np.float64)
@@ -43,7 +43,10 @@ class LogisticModel:
             bias -= learning_rate * float(error.mean())
             loss = -np.mean(
                 sample_weight
-                * (target * np.log(probabilities + 1e-12) + (1 - target) * np.log(1 - probabilities + 1e-12))
+                * (
+                    target * np.log(probabilities + 1e-12)
+                    + (1 - target) * np.log(1 - probabilities + 1e-12)
+                )
             ) + 0.5 * l2 * float(weights @ weights)
             history.append(float(loss))
         return cls(weights, bias), history
@@ -58,7 +61,12 @@ class LogisticModel:
     def save(self, directory: Path, metadata: dict[str, Any]) -> dict[str, Any]:
         directory.mkdir(parents=True, exist_ok=True)
         weights_path = directory / "weights.npz"
-        np.savez_compressed(weights_path, weights=self.weights, bias=np.array([self.bias]), threshold=np.array([self.threshold]))
+        np.savez_compressed(
+            weights_path,
+            weights=self.weights,
+            bias=np.array([self.bias]),
+            threshold=np.array([self.threshold]),
+        )
         manifest = {
             "format": MODEL_FORMAT_VERSION,
             "weights": weights_path.name,
@@ -70,7 +78,7 @@ class LogisticModel:
         return manifest
 
     @classmethod
-    def load(cls, directory: Path) -> tuple["LogisticModel", dict[str, Any]]:
+    def load(cls, directory: Path) -> tuple[LogisticModel, dict[str, Any]]:
         manifest_path = directory / "model.json"
         with manifest_path.open(encoding="utf-8") as handle:
             manifest = json.load(handle)

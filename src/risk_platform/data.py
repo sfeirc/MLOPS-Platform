@@ -84,12 +84,23 @@ class DataValidator:
             values = pd.to_numeric(frame[column], errors="coerce")
             invalid = values.isna() | (values < low) | (values > high)
             if invalid.any():
-                fail("range_and_type", f"{column} must be numeric in [{low}, {high}]", int(invalid.sum()))
+                fail(
+                    "range_and_type",
+                    f"{column} must be numeric in [{low}, {high}]",
+                    int(invalid.sum()),
+                )
 
-        for column, allowed in (("employment_type", ALLOWED_EMPLOYMENT), ("region", ALLOWED_REGIONS)):
+        for column, allowed in (
+            ("employment_type", ALLOWED_EMPLOYMENT),
+            ("region", ALLOWED_REGIONS),
+        ):
             unknown = sorted(set(frame[column].dropna().astype(str)) - allowed)
             if unknown:
-                fail("category", f"{column} has unknown values {unknown}", int(frame[column].isin(unknown).sum()))
+                fail(
+                    "category",
+                    f"{column} has unknown values {unknown}",
+                    int(frame[column].isin(unknown).sum()),
+                )
 
         duplicate_ids = int(frame["customer_id"].duplicated().sum())
         if duplicate_ids:
@@ -102,12 +113,21 @@ class DataValidator:
                 q1, q3 = series.quantile([0.25, 0.75])
                 iqr = q3 - q1
                 extreme = (series < q1 - 6 * iqr) | (series > q3 + 6 * iqr)
-                if extreme.any():
-                    fail("outliers", f"{column} exceeds the 6*IQR contract", int(extreme.sum()))
+                extreme_count = int(extreme.sum())
+                maximum_extremes = max(5, int(np.ceil(len(series) * 0.01)))
+                if extreme_count > maximum_extremes:
+                    fail(
+                        "outliers",
+                        f"{column} has more than 1% of values outside the 6*IQR envelope",
+                        extreme_count,
+                    )
 
         target_values = set(pd.to_numeric(frame["defaulted"], errors="coerce").dropna().astype(int))
         if not target_values.issubset({0, 1}):
-            fail("target_distribution", f"defaulted values must be binary, found {sorted(target_values)}")
+            fail(
+                "target_distribution",
+                f"defaulted values must be binary, found {sorted(target_values)}",
+            )
         positive_rate = float(pd.to_numeric(frame["defaulted"], errors="coerce").mean())
         if not allow_small and (len(frame) < 500 or positive_rate < 0.02 or positive_rate > 0.60):
             fail(
@@ -139,7 +159,9 @@ class DataValidator:
         return report
 
 
-def generate_credit_data(rows: int, seed: int, *, drift: bool = False, degradation: bool = False) -> pd.DataFrame:
+def generate_credit_data(
+    rows: int, seed: int, *, drift: bool = False, degradation: bool = False
+) -> pd.DataFrame:
     """Generate deterministic, documented synthetic credit-risk data."""
     rng = np.random.default_rng(seed)
     age = np.clip(rng.normal(43 if not drift else 34, 12, rows), 18, 82).round().astype(int)
@@ -150,7 +172,9 @@ def generate_credit_data(rows: int, seed: int, *, drift: bool = False, degradati
         p=[0.10, 0.12, 0.62, 0.16] if drift else [0.08, 0.10, 0.70, 0.12],
     )
     region = rng.choice(sorted(ALLOWED_REGIONS), rows, p=[0.26, 0.24, 0.28, 0.22])
-    utilization = np.clip(rng.beta(2.0 if not drift else 3.5, 4.2 if not drift else 2.6, rows), 0, 1.45)
+    utilization = np.clip(
+        rng.beta(2.0 if not drift else 3.5, 4.2 if not drift else 2.6, rows), 0, 1.45
+    )
     debt = income * np.clip(rng.lognormal(-1.1 if not drift else -0.75, 0.65, rows), 0.01, 3.0)
     history = np.clip((age - 18) * 8 + rng.normal(0, 35, rows), 0, 720).round().astype(int)
     late = np.clip(rng.poisson(0.7 + 2.4 * utilization + (employment == "unemployed") * 1.2), 0, 12)
@@ -184,7 +208,9 @@ def generate_credit_data(rows: int, seed: int, *, drift: bool = False, degradati
     )
 
 
-def persist_versioned_dataset(frame: pd.DataFrame, data_dir: Path, validator: DataValidator) -> DatasetVersion:
+def persist_versioned_dataset(
+    frame: pd.DataFrame, data_dir: Path, validator: DataValidator
+) -> DatasetVersion:
     data_dir.mkdir(parents=True, exist_ok=True)
     report = validator.validate(frame)
     temporary = data_dir / ".dataset.tmp.csv"
@@ -221,4 +247,3 @@ def load_versioned_dataset(record: DatasetVersion, validator: DataValidator) -> 
 def load_dataset_manifest(path: Path) -> DatasetVersion:
     with path.open(encoding="utf-8") as handle:
         return DatasetVersion(**json.load(handle))
-

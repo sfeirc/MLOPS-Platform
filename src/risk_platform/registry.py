@@ -56,16 +56,22 @@ class ModelRegistry:
             )
         return version
 
-    def transition(self, version: int, to_state: str, *, decision: str, reason: str, actor: str) -> None:
+    def transition(
+        self, version: int, to_state: str, *, decision: str, reason: str, actor: str
+    ) -> None:
         with connect(self.database) as connection:
-            row = connection.execute("SELECT state FROM models WHERE model_version=?", (version,)).fetchone()
+            row = connection.execute(
+                "SELECT state FROM models WHERE model_version=?", (version,)
+            ).fetchone()
             if row is None:
                 raise RegistryError(f"Unknown model version {version}")
             current = str(row["state"])
             if to_state not in VALID_TRANSITIONS[current]:
                 raise RegistryError(f"Invalid model transition {current} -> {to_state}")
             if to_state == "production":
-                active = connection.execute("SELECT model_version FROM models WHERE state='production'").fetchall()
+                active = connection.execute(
+                    "SELECT model_version FROM models WHERE state='production'"
+                ).fetchall()
                 for old in active:
                     old_version = int(old["model_version"])
                     connection.execute(
@@ -92,7 +98,9 @@ class ModelRegistry:
 
     def get(self, version: int) -> dict[str, Any]:
         with connect(self.database) as connection:
-            row = connection.execute("SELECT * FROM models WHERE model_version=?", (version,)).fetchone()
+            row = connection.execute(
+                "SELECT * FROM models WHERE model_version=?", (version,)
+            ).fetchone()
         if not row:
             raise RegistryError(f"Unknown model version {version}")
         return _model(dict(row))

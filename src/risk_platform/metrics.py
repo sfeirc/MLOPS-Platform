@@ -5,9 +5,14 @@ from typing import Any
 import numpy as np
 
 
-def binary_metrics(target: np.ndarray, probability: np.ndarray, groups: np.ndarray | None = None) -> dict[str, Any]:
+def binary_metrics(
+    target: np.ndarray,
+    probability: np.ndarray,
+    groups: np.ndarray | None = None,
+    threshold: float = 0.5,
+) -> dict[str, Any]:
     target = target.astype(int)
-    prediction = (probability >= 0.5).astype(int)
+    prediction = (probability >= threshold).astype(int)
     tp = int(((prediction == 1) & (target == 1)).sum())
     fp = int(((prediction == 1) & (target == 0)).sum())
     tn = int(((prediction == 0) & (target == 0)).sum())
@@ -16,6 +21,7 @@ def binary_metrics(target: np.ndarray, probability: np.ndarray, groups: np.ndarr
         "rows": int(len(target)),
         "positive_rate": float(target.mean()),
         "predicted_positive_rate": float(prediction.mean()),
+        "decision_threshold": threshold,
         "pr_auc": pr_auc(target, probability),
         "accuracy": float((prediction == target).mean()),
         "precision": _ratio(tp, tp + fp),
@@ -29,7 +35,9 @@ def binary_metrics(target: np.ndarray, probability: np.ndarray, groups: np.ndarr
             mask = groups.astype(str) == group
             positives = (target[mask] == 1).sum()
             if positives:
-                group_tpr[group] = float(((prediction[mask] == 1) & (target[mask] == 1)).sum() / positives)
+                group_tpr[group] = float(
+                    ((prediction[mask] == 1) & (target[mask] == 1)).sum() / positives
+                )
         result["fairness"] = {
             "attribute": "region",
             "group_true_positive_rates": group_tpr,
@@ -55,4 +63,3 @@ def pr_auc(target: np.ndarray, probability: np.ndarray) -> float:
 
 def _ratio(numerator: int, denominator: int) -> float:
     return float(numerator / denominator) if denominator else 0.0
-

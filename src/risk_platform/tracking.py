@@ -44,7 +44,9 @@ class ExperimentTracker:
             )
         return run
 
-    def complete(self, run: Run, metrics: dict[str, Any], duration: float, artifact_path: Path) -> None:
+    def complete(
+        self, run: Run, metrics: dict[str, Any], duration: float, artifact_path: Path
+    ) -> None:
         with connect(self.database) as connection:
             connection.execute(
                 "UPDATE experiments SET finished_at=?, status='completed', metrics_json=?, duration_seconds=?, artifact_path=? WHERE run_id=?",
@@ -60,8 +62,13 @@ class ExperimentTracker:
 
     def list(self) -> list[dict[str, Any]]:
         with connect(self.database) as connection:
-            rows = connection.execute("SELECT * FROM experiments ORDER BY started_at DESC").fetchall()
-        return [_decode(dict(row), ("parameters_json", "metrics_json", "environment_json")) for row in rows]
+            rows = connection.execute(
+                "SELECT * FROM experiments ORDER BY started_at DESC"
+            ).fetchall()
+        return [
+            _decode(dict(row), ("parameters_json", "metrics_json", "environment_json"))
+            for row in rows
+        ]
 
 
 def _decode(value: dict[str, Any], fields: tuple[str, ...]) -> dict[str, Any]:
@@ -69,4 +76,3 @@ def _decode(value: dict[str, Any], fields: tuple[str, ...]) -> dict[str, Any]:
         raw = value.pop(field, None)
         value[field.removesuffix("_json")] = json.loads(raw) if raw else None
     return value
-

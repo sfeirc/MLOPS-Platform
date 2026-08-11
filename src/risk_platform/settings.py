@@ -12,7 +12,7 @@ class Paths:
     runtime: Path
 
     @classmethod
-    def from_root(cls, root: Path, runtime: Path | None = None) -> "Paths":
+    def from_root(cls, root: Path, runtime: Path | None = None) -> Paths:
         resolved = root.resolve()
         return cls(resolved, (runtime or resolved / "runtime").resolve())
 
@@ -45,4 +45,3 @@ def load_config(root: Path, environment: str = "production") -> dict[str, Any]:
     path = root / "configs" / f"{environment}.json"
     with path.open(encoding="utf-8") as handle:
         return json.load(handle)
-

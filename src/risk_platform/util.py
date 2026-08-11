@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 import platform
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -34,7 +35,9 @@ def sha256_file(path: Path) -> str:
 
 def atomic_json(path: Path, value: Any) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    descriptor, temporary = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.", suffix=".tmp")
+    descriptor, temporary = tempfile.mkstemp(
+        dir=path.parent, prefix=f".{path.name}.", suffix=".tmp"
+    )
     try:
         with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
             json.dump(value, handle, indent=2, sort_keys=True, default=str)
@@ -49,8 +52,11 @@ def atomic_json(path: Path, value: Any) -> None:
 
 def git_commit(root: Path) -> str:
     try:
-        result = subprocess.run(
-            ["git", "rev-parse", "HEAD"],
+        executable = shutil.which("git")
+        if executable is None:
+            return "unavailable"
+        result = subprocess.run(  # noqa: S603 - executable resolved locally; arguments are fixed
+            [executable, "rev-parse", "HEAD"],
             cwd=root,
             check=True,
             capture_output=True,
