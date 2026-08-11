@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import builtins
 import json
 from pathlib import Path
 from typing import Any
@@ -49,6 +50,8 @@ class ModelRegistry:
                     sha256_file(manifest),
                 ),
             )
+            if cursor.lastrowid is None:
+                raise RegistryError("Registry did not assign a model version")
             version = int(cursor.lastrowid)
             connection.execute(
                 "INSERT INTO model_events(model_version,from_state,to_state,decision,reason,actor,created_at) VALUES (?,NULL,'candidate','registered','training completed','trainer',?)",
@@ -105,12 +108,12 @@ class ModelRegistry:
             raise RegistryError(f"Unknown model version {version}")
         return _model(dict(row))
 
-    def list(self) -> list[dict[str, Any]]:
+    def list(self) -> builtins.list[dict[str, Any]]:
         with connect(self.database) as connection:
             rows = connection.execute("SELECT * FROM models ORDER BY model_version DESC").fetchall()
         return [_model(dict(row)) for row in rows]
 
-    def events(self) -> list[dict[str, Any]]:
+    def events(self) -> builtins.list[dict[str, Any]]:
         with connect(self.database) as connection:
             rows = connection.execute("SELECT * FROM model_events ORDER BY id DESC").fetchall()
         return [dict(row) for row in rows]

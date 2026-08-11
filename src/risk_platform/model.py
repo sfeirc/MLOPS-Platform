@@ -53,7 +53,7 @@ class LogisticModel:
 
     def predict_proba(self, features: np.ndarray) -> np.ndarray:
         logits = np.clip(features @ self.weights + self.bias, -30, 30)
-        return 1.0 / (1.0 + np.exp(-logits))
+        return np.asarray(1.0 / (1.0 + np.exp(-logits)), dtype=np.float64)
 
     def predict(self, features: np.ndarray) -> np.ndarray:
         return (self.predict_proba(features) >= self.threshold).astype(int)

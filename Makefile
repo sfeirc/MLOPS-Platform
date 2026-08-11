@@ -1,4 +1,4 @@
-.PHONY: install format lint test build demo benchmark failures clean
+.PHONY: install format lint test build demo benchmark failures staging docker-staging clean
 
 install:
 	python -m pip install -e ".[dev]"
@@ -26,6 +26,11 @@ benchmark:
 failures:
 	python scripts/failure_scenarios.py
 
+staging:
+	python scripts/staging_simulation.py
+
+docker-staging:
+	docker compose -f docker-compose.yml -f docker-compose.staging.yml up --build
+
 clean:
 	python scripts/clean_runtime.py
-

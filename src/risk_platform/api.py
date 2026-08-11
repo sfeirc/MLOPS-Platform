@@ -3,6 +3,7 @@ from __future__ import annotations
 import os
 import time
 import uuid
+from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Annotated, Any
@@ -78,7 +79,7 @@ def create_app(paths: Paths, environment: str = "production") -> FastAPI:
     predictions = Gauge("sentinel_prediction_rate", "Most recent prediction", registry=registry)
 
     @asynccontextmanager
-    async def lifespan(_: FastAPI):
+    async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         runtime.load()
         yield
 
@@ -175,4 +176,8 @@ def main() -> None:
     root = Path(os.environ.get("SENTINEL_ROOT", Path.cwd()))
     runtime = Path(os.environ.get("SENTINEL_RUNTIME", root / "runtime"))
     environment = os.environ.get("SENTINEL_ENV", "production")
-    uvicorn.run(create_app(Paths.from_root(root, runtime), environment), host="0.0.0.0", port=8000)  # noqa: S104
+    uvicorn.run(
+        create_app(Paths.from_root(root, runtime), environment),
+        host="0.0.0.0",  # noqa: S104  # nosec B104
+        port=8000,
+    )

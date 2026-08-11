@@ -105,6 +105,10 @@ class MonitorStore:
             events = connection.execute(
                 "SELECT * FROM monitoring_events ORDER BY id DESC LIMIT 20"
             ).fetchall()
+            recent = connection.execute(
+                "SELECT latency_ms,features_json FROM inference_events "
+                "WHERE status='ok' ORDER BY id DESC LIMIT 1000"
+            ).fetchall()
         summary = dict(inference) if inference else {}
         summary["error_rate"] = (
             float(summary["errors"] / summary["requests"]) if summary.get("requests") else 0.0
@@ -112,6 +116,32 @@ class MonitorStore:
         summary["events"] = [
             {**dict(row), "payload": json.loads(row["payload_json"])} for row in events
         ]
+        if recent:
+            summary["p95_latency_ms"] = float(
+                np.percentile([float(row["latency_ms"]) for row in recent], 95)
+            )
+            feature_frame = pd.DataFrame(
+                [json.loads(row["features_json"]) for row in recent if row["features_json"]]
+            )
+            summary["feature_distributions"] = {
+                "numeric": {
+                    column: {
+                        "mean": float(feature_frame[column].astype(float).mean()),
+                        "p05": float(feature_frame[column].astype(float).quantile(0.05)),
+                        "p95": float(feature_frame[column].astype(float).quantile(0.95)),
+                    }
+                    for column in MONITORED_NUMERIC
+                    if column in feature_frame
+                },
+                "categorical": {
+                    column: _category_proportions(feature_frame[column].astype(str))
+                    for column in MONITORED_CATEGORICAL
+                    if column in feature_frame
+                },
+            }
+        else:
+            summary["p95_latency_ms"] = None
+            summary["feature_distributions"] = {"numeric": {}, "categorical": {}}
         return summary
 
 
@@ -163,11 +193,11 @@ def detect_drift(
         if psi >= float(config["psi_warning"]) or ks >= float(config["ks_threshold"]):
             signals.append({"feature": column, "psi": psi, "ks": ks})
     for column, baseline in reference["categorical"].items():
-        observed = _category_proportions(current[column].astype(str))
-        categories = sorted(set(baseline) | set(observed))
+        observed_categories = _category_proportions(current[column].astype(str))
+        categories = sorted(set(baseline) | set(observed_categories))
         psi = population_stability_index(
             np.array([baseline.get(value, 0.0) for value in categories]),
-            np.array([observed.get(value, 0.0) for value in categories]),
+            np.array([observed_categories.get(value, 0.0) for value in categories]),
         )
         metrics["categorical"][column] = {"psi": psi}
         if psi >= float(config["psi_warning"]):
@@ -241,7 +271,7 @@ def _quantile_edges(values: np.ndarray, bins: int) -> np.ndarray:
 
 def _histogram_proportions(values: np.ndarray, edges: np.ndarray) -> np.ndarray:
     counts, _ = np.histogram(values, bins=edges)
-    return counts / max(counts.sum(), 1)
+    return np.asarray(counts / max(counts.sum(), 1), dtype=np.float64)
 
 
 def _category_proportions(values: pd.Series) -> dict[str, float]:

@@ -1,0 +1,36 @@
+services:
+  bootstrap:
+    build:
+      context: .
+    command: ["python", "scripts/bootstrap_environment.py", "--environment", "production"]
+    environment:
+      SENTINEL_ROOT: /app
+      SENTINEL_RUNTIME: /runtime
+    volumes:
+      - sentinel-runtime:/runtime
+    restart: "no"
+  api:
+    build:
+      context: .
+    environment:
+      SENTINEL_ROOT: /app
+      SENTINEL_RUNTIME: /runtime
+      SENTINEL_ENV: production
+    volumes:
+      - sentinel-runtime:/runtime
+    ports:
+      - "8000:8000"
+    depends_on:
+      bootstrap:
+        condition: service_completed_successfully
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+volumes:
+  sentinel-runtime:
+

@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import sqlite3
 from pathlib import Path
+from types import TracebackType
+from typing import Literal
 
 SCHEMA = """
 PRAGMA journal_mode=WAL;
@@ -71,11 +73,17 @@ CREATE TABLE IF NOT EXISTS monitoring_events (
 class ClosingConnection(sqlite3.Connection):
     """SQLite context manager that commits or rolls back and then closes."""
 
-    def __exit__(self, exc_type: object, exc_value: object, traceback: object) -> bool:
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_value: BaseException | None,
+        traceback: TracebackType | None,
+    ) -> Literal[False]:
         try:
-            return bool(super().__exit__(exc_type, exc_value, traceback))
+            super().__exit__(exc_type, exc_value, traceback)
         finally:
             self.close()
+        return False
 
 
 def connect(path: Path) -> sqlite3.Connection:

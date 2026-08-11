@@ -1,0 +1,9 @@
+services:
+  bootstrap:
+    command: ["python", "scripts/bootstrap_environment.py", "--environment", "staging"]
+  api:
+    environment:
+      SENTINEL_ENV: staging
+    ports:
+      - "8001:8000"
+

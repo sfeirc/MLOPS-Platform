@@ -27,7 +27,10 @@ def render_dashboard(database: Path) -> str:
     monitoring = data["monitoring"]
     models = "".join(
         f"<tr><td>v{row['model_version']}</td><td><span class='state {row['state']}'>{row['state']}</span></td>"
-        f"<td>{_number(row['metrics'].get('pr_auc'))}</td><td>{html.escape(row['decision'])}</td>"
+        f"<td>{_number(row['metrics'].get('pr_auc'))}</td>"
+        f"<td>{_number(row['metrics'].get('false_positive_rate'))}</td>"
+        f"<td>{_number(row['metrics'].get('fairness', {}).get('tpr_gap'))}</td>"
+        f"<td>{html.escape(row['decision'])}</td>"
         f"<td>{html.escape(row['decision_reason'])}</td></tr>"
         for row in data["models"]
     )
@@ -44,6 +47,20 @@ def render_dashboard(database: Path) -> str:
         )
         or "<li>No monitoring alerts.</li>"
     )
+    distributions = monitoring.get("feature_distributions", {})
+    numeric = (
+        "".join(
+            f"<tr><td>{html.escape(name)}</td><td>{_number(values['mean'])}</td>"
+            f"<td>{_number(values['p05'])}</td><td>{_number(values['p95'])}</td></tr>"
+            for name, values in distributions.get("numeric", {}).items()
+        )
+        or "<tr><td colspan='4'>No inference observations.</td></tr>"
+    )
+    categorical = "".join(
+        f"<tr><td>{html.escape(name)}</td><td colspan='3'>"
+        f"{html.escape(json.dumps(values, sort_keys=True))}</td></tr>"
+        for name, values in distributions.get("categorical", {}).items()
+    )
     return f"""<!doctype html><html><head><meta charset='utf-8'><title>Sentinel MLOps</title>
 <style>
 :root{{--ink:#14213d;--accent:#ef8354;--bg:#f4f6f8;--ok:#2a9d8f;--warn:#e9c46a}}
@@ -58,10 +75,11 @@ table{{width:100%;border-collapse:collapse}}th,td{{padding:10px;text-align:left;
 <main><div class='grid'>
 <div class='card'><small>PRODUCTION MODEL</small><div class='value'>v{production.get("model_version", "—")}</div></div>
 <div class='card'><small>REQUESTS</small><div class='value'>{monitoring.get("requests") or 0}</div></div>
-<div class='card'><small>MEAN LATENCY</small><div class='value'>{_number(monitoring.get("avg_latency_ms"))}<small> ms</small></div></div>
+<div class='card'><small>P95 LATENCY</small><div class='value'>{_number(monitoring.get("p95_latency_ms"))}<small> ms</small></div></div>
 <div class='card'><small>ERROR RATE</small><div class='value'>{_number(100 * (monitoring.get("error_rate") or 0))}<small>%</small></div></div>
 </div><h2>Drift and monitoring events</h2><div class='card'><ul>{events}</ul></div>
-<h2>Model history and decisions</h2><div class='card'><table><thead><tr><th>Model</th><th>State</th><th>PR-AUC</th><th>Decision</th><th>Reason</th></tr></thead><tbody>{models}</tbody></table></div>
+<h2>Model history and decisions</h2><div class='card'><table><thead><tr><th>Model</th><th>State</th><th>PR-AUC</th><th>FPR</th><th>Region TPR gap</th><th>Decision</th><th>Reason</th></tr></thead><tbody>{models}</tbody></table></div>
+<h2>Recent input feature distributions</h2><div class='card'><table><thead><tr><th>Feature</th><th>Mean / categories</th><th>P05</th><th>P95</th></tr></thead><tbody>{numeric}{categorical}</tbody></table></div>
 <h2>Training experiments</h2><div class='card'><table><thead><tr><th>Run</th><th>Status</th><th>Dataset</th><th>Duration</th></tr></thead><tbody>{experiments}</tbody></table></div>
 </main></body></html>"""
 

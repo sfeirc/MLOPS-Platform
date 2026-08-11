@@ -31,13 +31,13 @@ def controlled_retraining(
     store = MonitorStore(paths.database)
     store.event("drift_evaluation", drift["status"], champion["model_version"], drift)
     if drift["status"] == "healthy":
-        result = {
+        no_trigger = {
             "status": "not_triggered",
             "reason": "drift thresholds not crossed",
             "drift": drift,
         }
-        atomic_json(paths.reports / "latest-retraining.json", result)
-        return result
+        atomic_json(paths.reports / "latest-retraining.json", no_trigger)
+        return no_trigger
 
     dataset = persist_versioned_dataset(incoming_frame, paths.data, DataValidator())
     candidate = train_candidate(dataset, paths, config, seed_offset=101)
@@ -52,7 +52,7 @@ def controlled_retraining(
         champion_artifact=Path(champion["artifact_path"]),
     )
     decision = _decide(report, candidate, registry, paths, approve_passed, actor)
-    result = {
+    result: dict[str, Any] = {
         "status": decision,
         "drift": drift,
         "candidate_version": candidate.model_version,

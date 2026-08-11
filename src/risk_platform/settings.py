@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 
 @dataclass(frozen=True)
@@ -44,4 +44,4 @@ class Paths:
 def load_config(root: Path, environment: str = "production") -> dict[str, Any]:
     path = root / "configs" / f"{environment}.json"
     with path.open(encoding="utf-8") as handle:
-        return json.load(handle)
+        return cast(dict[str, Any], json.load(handle))

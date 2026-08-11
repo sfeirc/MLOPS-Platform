@@ -1,0 +1,14 @@
+.git
+.github
+.venv
+__pycache__
+*.pyc
+.pytest_cache
+.ruff_cache
+.mypy_cache
+demo_artifacts
+runtime
+benchmarks/results
+dist
+build
+

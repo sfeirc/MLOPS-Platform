@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 from .model import LogisticModel
 from .registry import ModelRegistry
@@ -81,7 +81,7 @@ def load_deployment(paths: Paths, environment: str = "production") -> dict[str, 
     if not path.is_file():
         raise DeploymentError(f"No {environment} deployment manifest exists")
     with path.open(encoding="utf-8") as handle:
-        manifest = json.load(handle)
+        manifest = cast(dict[str, Any], json.load(handle))
     artifact = Path(manifest["artifact_path"])
     if sha256_file(artifact / "model.json") != manifest["artifact_manifest_sha256"]:
         raise DeploymentError("Deployed artifact manifest checksum changed")
