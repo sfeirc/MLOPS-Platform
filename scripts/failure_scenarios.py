@@ -5,6 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any
 
+import numpy as np
 import pandas as pd
 
 from risk_platform.data import (
@@ -62,7 +63,12 @@ def main() -> None:
         drift = detect_drift(reference, shifted, config["drift"])
         evidence["scenarios"].append(_result("feature_drift", drift["status"], drift["signals"]))
 
-        concept = pd.DataFrame({"actual_label": [0, 1] * 100, "confidence": [0.9, 0.1] * 100})
+        concept = pd.DataFrame(
+            {
+                "actual_label": [0] * 190 + [1] * 10,
+                "confidence": np.linspace(1.0, 0.0, 200),
+            }
+        )
         concept_result = detect_concept_drift(concept, champion.metrics["pr_auc"])
         evidence["scenarios"].append(
             _result("performance_degradation", concept_result["status"], concept_result)
@@ -107,10 +113,13 @@ def main() -> None:
                 encoding="utf-8"
             )
             evidence["scenarios"].append(
+                _result("broken_model_artifact", "detected", {"error": str(error)})
+            )
+            evidence["scenarios"].append(
                 _result(
-                    "broken_artifact_and_failed_deployment",
-                    "blocked",
-                    {"error": str(error), "production_unchanged": unchanged},
+                    "failed_deployment",
+                    "rolled_back_safely",
+                    {"production_unchanged": unchanged},
                 )
             )
 

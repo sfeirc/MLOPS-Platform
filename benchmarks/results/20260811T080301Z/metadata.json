@@ -1,0 +1,42 @@
+{
+  "caveats": [
+    "Loopback benchmark; it does not include a network hop, TLS, or an external gateway.",
+    "SQLite monitoring writes are enabled and included in end-to-end latency.",
+    "One host run is evidence for this configuration only, not a capacity claim."
+  ],
+  "configuration": {
+    "concurrency_levels": [
+      1,
+      4,
+      16
+    ],
+    "dataset_version": "credit-risk-v1-ed3ef628c5ce",
+    "endpoint": "/predict",
+    "model_version": 1,
+    "requests_per_level": 240,
+    "training_rows": 12000,
+    "transport": "HTTP over 127.0.0.1 to one Uvicorn process",
+    "uvicorn_workers": 1,
+    "warmup_requests": 20
+  },
+  "created_at": "2026-08-11T08:03:11.061412+00:00",
+  "git_commit": "c03a4228fe838730f65b3de30b83923c1ee5758e",
+  "hardware": {
+    "logical_cpu_count": 8,
+    "machine": "AMD64",
+    "processor": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel"
+  },
+  "operating_system": "Windows-11-10.0.26200-SP0",
+  "software": {
+    "machine": "AMD64",
+    "packages": {
+      "fastapi": "0.141.1",
+      "numpy": "2.3.5",
+      "pandas": "2.3.3",
+      "pydantic": "2.13.4"
+    },
+    "platform": "Windows-11-10.0.26200-SP0",
+    "processor": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+    "python": "3.12.13 (main, Mar  3 2026, 15:01:35) [MSC v.1944 64 bit (AMD64)]"
+  }
+}

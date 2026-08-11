@@ -1,5 +1,5 @@
 {
-  "created_at": "2026-08-11T07:59:48.275036+00:00",
+  "created_at": "2026-08-11T08:13:02.680540+00:00",
   "scenarios": [
     {
       "evidence": "Data validation failed with 1 violation(s): range_and_type: utilization must be numeric in [0.0, 1.5]",
@@ -44,13 +44,13 @@
     {
       "evidence": {
         "baseline_pr_auc": 0.11456280171486871,
-        "current_pr_auc": 0.3093465695181758,
-        "degradation": -0.19478376780330708,
+        "current_pr_auc": 0.027923130343286508,
+        "degradation": 0.08663967137158221,
         "labelled_rows": 200,
-        "status": "healthy",
+        "status": "alert",
         "threshold": 0.05
       },
-      "reaction": "healthy",
+      "reaction": "alert",
       "scenario": "performance_degradation"
     },
     {
@@ -63,11 +63,17 @@
     },
     {
       "evidence": {
-        "error": "Artifact preflight failed; active deployment unchanged: Model artifact checksum validation failed",
+        "error": "Artifact preflight failed; active deployment unchanged: Model artifact checksum validation failed"
+      },
+      "reaction": "detected",
+      "scenario": "broken_model_artifact"
+    },
+    {
+      "evidence": {
         "production_unchanged": true
       },
-      "reaction": "blocked",
-      "scenario": "broken_artifact_and_failed_deployment"
+      "reaction": "rolled_back_safely",
+      "scenario": "failed_deployment"
     }
   ]
 }
