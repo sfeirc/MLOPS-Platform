@@ -31,6 +31,10 @@ committed [timeline](reports/latest-demo.json) and [gate report](reports/latest-
 [Model card](docs/model-card.md) · [Data card](docs/data-card.md) ·
 [Runbook](docs/runbook.md) · [Known limitations](docs/limitations.md)
 
+## Why this matters across industries
+
+The domain here is credit risk, but every control in the table above is a general governed-ML-lifecycle problem: training-serving skew, unsafe promotion, corrupt deployment, silent population drift, and uncontrolled retraining show up identically whether the model scores loan defaults, flags industrial-sensor anomalies, or drives a consulting client's forecasting pipeline. That makes this directly relevant to finance/banking (the literal domain), to tech/AI (MLOps governance is the same problem regardless of what the model predicts), and to any regulated or safety-conscious deployment — oil & gas/industrial monitoring, healthcare, consulting engagements — where a model quietly drifting out of validity has to be caught before it causes a bad decision, not after.
+
 ## Killer demo
 
 ```bash
